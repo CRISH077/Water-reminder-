@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HydroMind — Water Reminder</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080808;
+    --bg2: #111111;
+    --bg3: #1a1a1a;
+    --border: #222222;
+    --border2: #2e2e2e;
+    --text: #f0f0f0;
+    --text2: #888888;
+    --text3: #444444;
+    --accent: #00d4ff;
+    --accent2: #0099bb;
+    --accent-glow: rgba(0,212,255,0.15);
+    --accent-dim: rgba(0,212,255,0.08);
+    --red: #ff4444;
+    --green: #00ff88;
+    --yellow: #ffcc00;
+    --font: 'Space Grotesk', sans-serif;
+    --mono: 'Space Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SETUP SCREEN */
+  #setup-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #setup-screen::before {
+    content: '';
+    position: absolute;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(0,212,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .setup-logo {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .setup-title {
+    font-size: 36px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 6px;
+    letter-spacing: -1px;
+  }
+
+  .setup-sub {
+    color: var(--text2);
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .setup-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .field-label {
+    font-size: 11px;
+    font-family: var(--mono);
+    letter-spacing: 2px;
+    color: var(--text2);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .field-input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    padding: 14px 16px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 20px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .field-input:focus { border-color: var(--accent); }
+  .field-input::placeholder { color: var(--text3); }
+
+  .goal-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .goal-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    color: var(--text2);
+    font-family: var(--font);
+    font-size: 13px;
+    padding: 12px 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .goal-btn.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .goal-btn span { display: block; font-size: 18px; margin-bottom: 3px; }
+
+  .time-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .interval-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .interval-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    color: var(--text2);
+    font-family: var(--font);
+    font-size: 13px;
+    padding: 12px 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .interval-btn.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 14px;
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: 15px;
+    padding: 16px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+  }
+
+  .btn-primary:hover { background: #33ddff; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* MAIN APP */
+  #main-app { display: none; min-height: 100vh; flex-direction: column; }
+
+  /* TOP NAV */
+  .top-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(8,8,8,0.95);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+
+  .nav-logo {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+
+  .nav-streak {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .nav-streak .fire { font-size: 16px; }
+
+  .nav-settings {
+    width: 36px;
+    height: 36px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    transition: border-color 0.2s;
+  }
+
+  .nav-settings:hover { border-color: var(--accent); }
+
+  /* HERO SECTION */
+  .hero {
+    padding: 28px 20px 20px;
+    text-align: center;
+    position: relative;
+  }
+
+  .hero-greeting {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--text2);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .hero-name {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+
+  /* RING */
+  .ring-container {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin: 0 auto 24px;
+  }
+
+  .ring-svg { width: 200px; height: 200px; transform: rotate(-90deg); }
+
+  .ring-track {
+    fill: none;
+    stroke: var(--bg3);
+    stroke-width: 12;
+  }
+
+  .ring-fill {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 12;
+    stroke-linecap: round;
+    stroke-dasharray: 565;
+    stroke-dashoffset: 565;
+    transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    filter: drop-shadow(0 0 8px var(--accent));
+  }
+
+  .ring-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+
+  .ring-amount {
+    font-family: var(--mono);
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .ring-unit {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 2px;
+    font-family: var(--mono);
+  }
+
+  .ring-goal-text {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 4px;
+  }
+
+  /* QUICK ADD */
+  .quick-add {
+    padding: 0 20px 24px;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--text2);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .drink-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .drink-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .drink-card:active { transform: scale(0.95); }
+
+  .drink-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent-glow);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .drink-card:hover::before { opacity: 1; }
+
+  .drink-emoji { font-size: 22px; display: block; margin-bottom: 5px; }
+  .drink-ml {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 2px;
+  }
+  .drink-name { font-size: 10px; color: var(--text2); }
+
+  /* CUSTOM ADD */
+  .custom-add-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .custom-input {
+    flex: 1;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    padding: 13px 16px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .custom-input:focus { border-color: var(--accent); }
+
+  .custom-add-btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 13px 18px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .custom-add-btn:hover { background: #33ddff; }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 0 20px 24px;
+  }
+
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    display: block;
+  }
+
+  .stat-val.green { color: var(--green); }
+  .stat-val.yellow { color: var(--yellow); }
+  .stat-val.accent { color: var(--accent); }
+
+  .stat-label { font-size: 10px; color: var(--text2); margin-top: 3px; }
+
+  /* AI COACH */
+  .ai-section {
+    padding: 0 20px 24px;
+  }
+
+  .ai-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .ai-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ai-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .ai-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .ai-model {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text3);
+    letter-spacing: 1px;
+  }
+
+  .ai-body { padding: 14px 16px; }
+
+  .ai-message {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text2);
+    min-height: 40px;
+  }
+
+  .ai-message.loading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ai-loading-dots span {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: dot-bounce 1.4s infinite ease-in-out;
+  }
+
+  .ai-loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .ai-loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dot-bounce {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  .ai-actions {
+    display: flex;
+    gap: 8px;
+    padding: 0 16px 14px;
+    flex-wrap: wrap;
+  }
+
+  .ai-chip {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    color: var(--text2);
+    font-family: var(--font);
+    font-size: 12px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .ai-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* LOG */
+  .log-section { padding: 0 20px 24px; }
+
+  .log-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .log-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    animation: slide-in 0.3s ease;
+  }
+
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .log-icon { font-size: 20px; }
+
+  .log-info { flex: 1; }
+  .log-amount {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--text);
+    font-weight: 700;
+  }
+  .log-time { font-size: 11px; color: var(--text2); margin-top: 1px; }
+
+  .log-delete {
+    background: none;
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    color: var(--text3);
+    cursor: pointer;
+    padding: 5px 8px;
+    font-size: 12px;
+    transition: all 0.2s;
+  }
+
+  .log-delete:hover { border-color: var(--red); color: var(--red); }
+
+  /* CALENDAR */
+  .calendar-section { padding: 0 20px 32px; }
+
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-top: 12px;
+  }
+
+  .cal-header {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text3);
+    text-align: center;
+    padding: 4px 0;
+    letter-spacing: 1px;
+  }
+
+  .cal-day {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-family: var(--mono);
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    color: var(--text3);
+    position: relative;
+    cursor: default;
+  }
+
+  .cal-day.today {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .cal-day.completed {
+    background: var(--accent-dim);
+    border-color: var(--accent2);
+    color: var(--accent);
+  }
+
+  .cal-day.completed::after {
+    content: '✓';
+    position: absolute;
+    bottom: 1px;
+    right: 2px;
+    font-size: 7px;
+    color: var(--accent);
+  }
+
+  .cal-day.partial {
+    background: rgba(255,204,0,0.08);
+    border-color: rgba(255,204,0,0.3);
+    color: var(--yellow);
+  }
+
+  .cal-day.empty { background: transparent; border-color: transparent; }
+
+  /* REMINDER PANEL */
+  .reminder-section { padding: 0 20px 32px; }
+
+  .reminder-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+  }
+
+  .reminder-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .reminder-info { flex: 1; }
+  .reminder-title { font-size: 14px; font-weight: 600; }
+  .reminder-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  .toggle-switch {
+    width: 44px;
+    height: 24px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .toggle-switch.on { background: var(--accent); border-color: var(--accent); }
+
+  .toggle-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    background: #fff;
+    border-radius: 50%;
+    transition: left 0.3s;
+  }
+
+  .toggle-switch.on .toggle-knob { left: 22px; }
+
+  .next-reminder {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .next-time {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .next-info { flex: 1; }
+  .next-label { font-size: 11px; color: var(--text2); }
+  .next-msg { font-size: 12px; color: var(--text); margin-top: 1px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--bg2);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    z-index: 999;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+    box-shadow: 0 8px 32px rgba(0,212,255,0.1);
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* SETTINGS MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 200;
+    display: none;
+    align-items: flex-end;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal-sheet {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 24px 24px 0 0;
+    padding: 24px 20px 40px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    animation: sheet-up 0.3s ease;
+  }
+
+  @keyframes sheet-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .modal-handle {
+    width: 36px;
+    height: 4px;
+    background: var(--border2);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .setting-row:last-child { border-bottom: none; }
+
+  .setting-info { flex: 1; }
+  .setting-name { font-size: 14px; font-weight: 500; }
+  .setting-desc { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  .setting-val {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  .btn-danger {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--red);
+    color: var(--red);
+    border-radius: 12px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 14px;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.2s;
+  }
+
+  .btn-danger:hover { background: rgba(255,68,68,0.1); }
+
+  /* API KEY SETUP */
+  .api-note {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  .api-note a { color: var(--accent); text-decoration: none; }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 24px;
+    color: var(--text3);
+    font-size: 13px;
+  }
+
+  .empty-state .empty-icon { font-size: 28px; margin-bottom: 8px; }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    padding: 0 20px 8px;
+  }
+
+  .progress-bar-bg {
+    height: 4px;
+    background: var(--bg3);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  select.field-input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23888' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding-right: 40px;
+  }
+</style>
+</head>
+<body>
+
+<!-- SETUP SCREEN -->
+<div id="setup-screen">
+  <div class="setup-logo">HydroMind</div>
+  <h1 class="setup-title">Stay Hydrated 💧</h1>
+  <p class="setup-sub">Smart reminders powered by AI</p>
+
+  <div class="setup-card">
+    <label class="field-label">Your Name</label>
+    <input class="field-input" id="setup-name" placeholder="Enter your name" type="text">
+
+    <label class="field-label">OpenRouter API Key</label>
+    <input class="field-input" id="setup-api" placeholder="sk-or-v1-..." type="password">
+    <p class="api-note">Free key at <a href="https://openrouter.ai" target="_blank">openrouter.ai</a> — stored locally, never sent anywhere else.</p>
+    <br>
+
+    <label class="field-label">Daily Goal</label>
+    <div class="goal-grid">
+      <button class="goal-btn" data-goal="1500"><span>🥤</span>1.5L</button>
+      <button class="goal-btn active" data-goal="2000"><span>💧</span>2L</button>
+      <button class="goal-btn" data-goal="2500"><span>🌊</span>2.5L</button>
+      <button class="goal-btn" data-goal="3000"><span>🏊</span>3L</button>
+    </div>
+
+    <label class="field-label">Remind Me Every</label>
+    <div class="interval-grid">
+      <button class="interval-btn" data-min="30">30 min</button>
+      <button class="interval-btn active" data-min="60">1 hour</button>
+      <button class="interval-btn" data-min="90">1.5 hr</button>
+      <button class="interval-btn" data-min="120">2 hr</button>
+      <button class="interval-btn" data-min="180">3 hr</button>
+      <button class="interval-btn" data-min="0">Off</button>
+    </div>
+
+    <label class="field-label">Active Hours</label>
+    <div class="time-row">
+      <div>
+        <label class="field-label" style="font-size:9px">Wake Up</label>
+        <input class="field-input" id="setup-wake" type="time" value="07:00" style="margin-bottom:0">
+      </div>
+      <div>
+        <label class="field-label" style="font-size:9px">Bedtime</label>
+        <input class="field-input" id="setup-sleep" type="time" value="23:00" style="margin-bottom:0">
+      </div>
+    </div>
+    <br>
+
+    <button class="btn-primary" onclick="startApp()">Start Tracking 🚀</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app">
+  <!-- TOP NAV -->
+  <nav class="top-nav">
+    <div class="nav-logo">HYDROMIND</div>
+    <div class="nav-streak">
+      <span class="fire">🔥</span>
+      <span id="streak-count">0</span> day streak
+    </div>
+    <div class="nav-settings" onclick="openSettings()">⚙️</div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-greeting">GOOD <span id="time-of-day">MORNING</span></div>
+    <div class="hero-name" id="hero-name">—</div>
+
+    <div class="ring-container">
+      <svg class="ring-svg" viewBox="0 0 200 200">
+        <circle class="ring-track" cx="100" cy="100" r="90"/>
+        <circle class="ring-fill" id="ring-fill" cx="100" cy="100" r="90"/>
+      </svg>
+      <div class="ring-center">
+        <div class="ring-amount" id="ring-amount">0</div>
+        <div class="ring-unit">ml today</div>
+        <div class="ring-goal-text" id="ring-goal-text">/ 2000ml</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROGRESS BAR -->
+  <div class="progress-bar-wrap">
+    <div class="progress-label">
+      <span id="pct-label">0%</span>
+      <span id="remain-label">2000ml remaining</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- QUICK ADD -->
+  <div class="quick-add">
+    <div class="section-label">Quick Add</div>
+    <div class="drink-grid">
+      <div class="drink-card" onclick="addWater(200, '☕', 'Espresso')">
+        <span class="drink-emoji">☕</span>
+        <span class="drink-ml">200ml</span>
+        <span class="drink-name">Espresso</span>
+      </div>
+      <div class="drink-card" onclick="addWater(250, '🥛', 'Milk')">
+        <span class="drink-emoji">🥛</span>
+        <span class="drink-ml">250ml</span>
+        <span class="drink-name">Milk</span>
+      </div>
+      <div class="drink-card" onclick="addWater(350, '💧', 'Water')">
+        <span class="drink-emoji">💧</span>
+        <span class="drink-ml">350ml</span>
+        <span class="drink-name">Water</span>
+      </div>
+      <div class="drink-card" onclick="addWater(500, '🍶', 'Bottle')">
+        <span class="drink-emoji">🍶</span>
+        <span class="drink-ml">500ml</span>
+        <span class="drink-name">Bottle</span>
+      </div>
+    </div>
+    <div class="custom-add-row">
+      <input class="custom-input" id="custom-ml" type="number" placeholder="Custom ml..." min="1" max="2000">
+      <button class="custom-add-btn" onclick="addCustom()">+ Add</button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="stat-val accent" id="stat-today">0ml</span>
+      <div class="stat-label">Today</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-val yellow" id="stat-streak">0</span>
+      <div class="stat-label">Day Streak</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-val green" id="stat-total">0</span>
+      <div class="stat-label">Total Days</div>
+    </div>
+  </div>
+
+  <!-- AI COACH -->
+  <div class="ai-section">
+    <div class="section-label">AI Coach</div>
+    <div class="ai-card">
+      <div class="ai-header">
+        <div class="ai-dot"></div>
+        <div class="ai-title">Hydration Coach</div>
+        <div class="ai-model">NVIDIA NEMOTRON</div>
+      </div>
+      <div class="ai-body">
+        <div class="ai-message" id="ai-message">Tap a prompt below to get personalized hydration advice ✨</div>
+      </div>
+      <div class="ai-actions">
+        <div class="ai-chip" onclick="askAI('motivate')">💪 Motivate me</div>
+        <div class="ai-chip" onclick="askAI('tips')">💡 Hydration tips</div>
+        <div class="ai-chip" onclick="askAI('progress')">📊 My progress</div>
+        <div class="ai-chip" onclick="askAI('foods')">🥗 Hydrating foods</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div class="log-section">
+    <div class="section-label">Today's Log</div>
+    <div class="log-list" id="log-list">
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        No logs yet — add your first drink!
+      </div>
+    </div>
+  </div>
+
+  <!-- REMINDER -->
+  <div class="reminder-section">
+    <div class="section-label">Reminders</div>
+    <div class="reminder-card">
+      <div class="reminder-toggle">
+        <div class="reminder-info">
+          <div class="reminder-title">Smart Reminders</div>
+          <div class="reminder-sub" id="reminder-interval-text">Every 1 hour</div>
+        </div>
+        <div class="toggle-switch" id="reminder-toggle" onclick="toggleReminder()">
+          <div class="toggle-knob"></div>
+        </div>
+      </div>
+      <div class="next-reminder" id="next-reminder-card">
+        <div class="next-time" id="next-time">--:--</div>
+        <div class="next-info">
+          <div class="next-label">Next reminder</div>
+          <div class="next-msg" id="next-msg">Enable reminders to see</div>
+        </div>
+        <span style="font-size:22px">🔔</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="calendar-section">
+    <div class="section-label">This Month</div>
+    <div class="calendar-grid" id="calendar-grid"></div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settings-modal" onclick="closeSettingsOutside(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Settings</div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="setting-name">Name</div>
+        <div class="setting-desc" id="s-name">—</div>
+      </div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="setting-name">Daily Goal</div>
+        <div class="setting-desc">Target water intake</div>
+      </div>
+      <div class="setting-val" id="s-goal">2000ml</div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="setting-name">Reminder Interval</div>
+        <div class="setting-desc">How often to remind</div>
+      </div>
+      <div class="setting-val" id="s-interval">60 min</div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="setting-name">Active Hours</div>
+        <div class="setting-desc">Wake up → Bedtime</div>
+      </div>
+      <div class="setting-val" id="s-hours">07:00 – 23:00</div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="setting-name">AI Model</div>
+        <div class="setting-desc">Free via OpenRouter</div>
+      </div>
+      <div class="setting-val" style="font-size:10px">NVIDIA/NEMOTRON-ULTRA</div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="setting-name">API Key</div>
+        <div class="setting-desc" id="s-api">Not set</div>
+      </div>
+    </div>
+
+    <button class="btn-danger" onclick="resetApp()">Reset All Data</button>
+    <button class="btn-primary" style="margin-top:10px" onclick="closeSettings()">Close</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ─── STATE ───────────────────────────────────────────────
+  let state = {
+    name: '',
+    apiKey: '',
+    goal: 2000,
+    intervalMin: 60,
+    wakeTime: '07:00',
+    sleepTime: '23:00',
+    reminderOn: false,
+    todayDate: '',
+    todayLog: [],    // [{ml, emoji, name, time}]
+    history: {},     // { 'YYYY-MM-DD': totalMl }
+    streak: 0,
+  };
+
+  let reminderTimer = null;
+
+  // ─── SETUP ───────────────────────────────────────────────
+  // Goal buttons
+  document.querySelectorAll('.goal-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.goal-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('.interval-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.interval-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  function startApp() {
+    const name = document.getElementById('setup-name').value.trim();
+    const apiKey = document.getElementById('setup-api').value.trim();
+    const goal = parseInt(document.querySelector('.goal-btn.active').dataset.goal);
+    const intervalMin = parseInt(document.querySelector('.interval-btn.active').dataset.min);
+    const wakeTime = document.getElementById('setup-wake').value;
+    const sleepTime = document.getElementById('setup-sleep').value;
+
+    if (!name) { showToast('Please enter your name'); return; }
+
+    state.name = name;
+    state.apiKey = apiKey;
+    state.goal = goal;
+    state.intervalMin = intervalMin;
+    state.wakeTime = wakeTime;
+    state.sleepTime = sleepTime;
+    state.todayDate = getTodayDate();
+    state.reminderOn = intervalMin > 0;
+
+    saveState();
+    launchApp();
+  }
+
+  function launchApp() {
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('main-app').style.display = 'flex';
+    document.getElementById('main-app').style.flexDirection = 'column';
+
+    updateGreeting();
+    updateUI();
+    renderCalendar();
+    updateReminder();
+    if (state.reminderOn && state.intervalMin > 0) startReminderTimer();
+    loadAIWelcome();
+  }
+
+  // ─── LOAD SAVED STATE ────────────────────────────────────
+  window.addEventListener('load', () => {
+    const saved = localStorage.getItem('hydromind_state');
+    if (saved) {
+      state = { ...state, ...JSON.parse(saved) };
+      // Check if new day
+      const today = getTodayDate();
+      if (state.todayDate !== today) {
+        // Save yesterday's total
+        if (state.todayLog.length > 0) {
+          const total = state.todayLog.reduce((s, e) => s + e.ml, 0);
+          state.history[state.todayDate] = total;
+        }
+        state.todayDate = today;
+        state.todayLog = [];
+        recalcStreak();
+        saveState();
+      }
+      launchApp();
+    }
+  });
+
+  // ─── HELPERS ─────────────────────────────────────────────
+  function getTodayDate() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function getTodayTotal() {
+    return state.todayLog.reduce((s, e) => s + e.ml, 0);
+  }
+
+  function saveState() {
+    localStorage.setItem('hydromind_state', JSON.stringify(state));
+  }
+
+  function recalcStreak() {
+    let streak = 0;
+    const today = new Date();
+    for (let i = 1; i <= 365; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      const total = state.history[key] || 0;
+      if (total >= state.goal) streak++;
+      else break;
+    }
+    state.streak = streak;
+  }
+
+  // ─── UI UPDATES ──────────────────────────────────────────
+  function updateUI() {
+    const total = getTodayTotal();
+    const pct = Math.min(total / state.goal, 1);
+    const circumference = 565;
+
+    // Ring
+    document.getElementById('ring-fill').style.strokeDashoffset = circumference - (pct * circumference);
+    document.getElementById('ring-amount').textContent = total;
+    document.getElementById('ring-goal-text').textContent = `/ ${state.goal}ml`;
+
+    // Progress bar
+    document.getElementById('progress-bar').style.width = (pct * 100) + '%';
+    document.getElementById('pct-label').textContent = Math.round(pct * 100) + '%';
+    const remain = Math.max(state.goal - total, 0);
+    document.getElementById('remain-label').textContent = remain > 0 ? `${remain}ml remaining` : '🎉 Goal reached!';
+
+    // Stats
+    document.getElementById('stat-today').textContent = total + 'ml';
+    document.getElementById('stat-streak').textContent = state.streak;
+    document.getElementById('stat-total').textContent = Object.keys(state.history).length;
+    document.getElementById('streak-count').textContent = state.streak;
+
+    // Log
+    renderLog();
+    renderCalendar();
+  }
+
+  function updateGreeting() {
+    const h = new Date().getHours();
+    let tod = h < 12 ? 'MORNING' : h < 17 ? 'AFTERNOON' : 'EVENING';
+    document.getElementById('time-of-day').textContent = tod;
+    document.getElementById('hero-name').textContent = state.name;
+  }
+
+  function renderLog() {
+    const list = document.getElementById('log-list');
+    if (state.todayLog.length === 0) {
+      list.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div>No logs yet — add your first drink!</div>`;
+      return;
+    }
+    list.innerHTML = [...state.todayLog].reverse().map((entry, ri) => {
+      const i = state.todayLog.length - 1 - ri;
+      return `
+        <div class="log-item">
+          <span class="log-icon">${entry.emoji}</span>
+          <div class="log-info">
+            <div class="log-amount">+${entry.ml}ml ${entry.name}</div>
+            <div class="log-time">${entry.time}</div>
+          </div>
+          <button class="log-delete" onclick="deleteLog(${i})">✕</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderCalendar() {
+    const grid = document.getElementById('calendar-grid');
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const firstDay = new Date(year, month, 1).getDay();
+    const today = now.getDate();
+
+    const headers = ['SU','MO','TU','WE','TH','FR','SA'].map(d =>
+      `<div class="cal-header">${d}</div>`).join('');
+
+    let cells = '';
+    for (let i = 0; i < firstDay; i++) cells += `<div class="cal-day empty"></div>`;
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateKey = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const total = d === today ? getTodayTotal() : (state.history[dateKey] || 0);
+      let cls = 'cal-day';
+      if (d === today) cls += ' today';
+      if (total >= state.goal && d <= today) cls += ' completed';
+      else if (total > 0 && total < state.goal && d < today) cls += ' partial';
+      cells += `<div class="${cls}">${d}</div>`;
+    }
+
+    grid.innerHTML = headers + cells;
+  }
+
+  // ─── ADD WATER ───────────────────────────────────────────
+  function addWater(ml, emoji, name) {
+    const time = new Date().toLocaleTimeString('en', {hour:'2-digit', minute:'2-digit'});
+    state.todayLog.push({ ml, emoji, name, time });
+    saveState();
+    updateUI();
+    showToast(`+${ml}ml ${emoji} added!`);
+
+    const total = getTodayTotal();
+    if (total >= state.goal) {
+      setTimeout(() => showToast('🎉 Daily goal reached! Amazing!'), 1200);
+    }
+  }
+
+  function addCustom() {
+    const inp = document.getElementById('custom-ml');
+    const ml = parseInt(inp.value);
+    if (!ml || ml < 1 || ml > 5000) { showToast('Enter a valid amount (1–5000ml)'); return; }
+    addWater(ml, '💧', 'Custom');
+    inp.value = '';
+  }
+
+  function deleteLog(index) {
+    state.todayLog.splice(index, 1);
+    saveState();
+    updateUI();
+    showToast('Entry removed');
+  }
+
+  // ─── REMINDERS ───────────────────────────────────────────
+  function toggleReminder() {
+    state.reminderOn = !state.reminderOn;
+    const tog = document.getElementById('reminder-toggle');
+    tog.classList.toggle('on', state.reminderOn);
+    saveState();
+
+    if (state.reminderOn && state.intervalMin > 0) {
+      startReminderTimer();
+      showToast('🔔 Reminders enabled!');
+    } else {
+      clearTimeout(reminderTimer);
+      showToast('🔕 Reminders paused');
+    }
+    updateReminder();
+  }
+
+  function startReminderTimer() {
+    clearTimeout(reminderTimer);
+    if (!state.reminderOn || state.intervalMin === 0) return;
+    reminderTimer = setTimeout(() => {
+      fireReminder();
+      startReminderTimer();
+    }, state.intervalMin * 60 * 1000);
+    updateReminder();
+  }
+
+  function fireReminder() {
+    const total = getTodayTotal();
+    const remain = state.goal - total;
+    showToast(`💧 Time to drink! ${remain > 0 ? remain + 'ml to go' : 'Goal reached!'}`);
+
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification('HydroMind 💧', {
+        body: `Time to hydrate! ${remain > 0 ? remain + 'ml remaining today.' : 'You reached your goal!'}`,
+        icon: '💧'
+      });
+    } else if ('Notification' in window && Notification.permission !== 'denied') {
+      Notification.requestPermission();
+    }
+  }
+
+  function updateReminder() {
+    const tog = document.getElementById('reminder-toggle');
+    tog.classList.toggle('on', state.reminderOn);
+
+    const intText = state.intervalMin === 0 ? 'Off' :
+      state.intervalMin < 60 ? `Every ${state.intervalMin} min` :
+      state.intervalMin === 60 ? 'Every 1 hour' :
+      `Every ${state.intervalMin / 60} hours`;
+    document.getElementById('reminder-interval-text').textContent = intText;
+
+    if (state.reminderOn && state.intervalMin > 0) {
+      const next = new Date(Date.now() + state.intervalMin * 60 * 1000);
+      document.getElementById('next-time').textContent =
+        next.toLocaleTimeString('en', {hour:'2-digit', minute:'2-digit'});
+      document.getElementById('next-msg').textContent = 'Upcoming hydration alert';
+    } else {
+      document.getElementById('next-time').textContent = '--:--';
+      document.getElementById('next-msg').textContent = 'Enable reminders above';
+    }
+  }
+
+  // ─── AI COACH ────────────────────────────────────────────
+  async function askAI(type) {
+    if (!state.apiKey) {
+      showToast('Add your OpenRouter API key in setup');
+      document.getElementById('ai-message').textContent = '⚠️ No API key set. Go to Settings to update.';
+      return;
+    }
+
+    const total = getTodayTotal();
+    const pct = Math.round((total / state.goal) * 100);
+    const remain = Math.max(state.goal - total, 0);
+
+    const prompts = {
+      motivate: `I'm ${state.name}. Today I drank ${total}ml out of my ${state.goal}ml goal (${pct}%). Give me a short, energetic 2-sentence motivational message to keep going. Be personal and fun.`,
+      tips: `Give me 3 quick practical hydration tips in 2-3 lines total. Make them actionable and easy to remember. No fluff.`,
+      progress: `My hydration today: ${total}ml / ${state.goal}ml (${pct}% done, ${remain}ml remaining). Streak: ${state.streak} days. Give me a 2-sentence honest assessment with one specific suggestion.`,
+      foods: `List 4 foods that are great for hydration with their water content percentage. Keep it brief, one line each. Format: emoji food – X% water.`
+    };
+
+    const msgEl = document.getElementById('ai-message');
+    msgEl.innerHTML = `<span class="ai-loading-dots"><span></span><span></span><span></span></span> Thinking...`;
+    msgEl.classList.add('loading');
+
+    try {
+      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${state.apiKey}`,
+          'HTTP-Referer': window.location.href,
+          'X-Title': 'HydroMind'
+        },
+        body: JSON.stringify({
+          model: 'nvidia/llama-3.1-nemotron-ultra-253b:free',
+          messages: [
+            { role: 'system', content: 'You are a friendly, concise hydration coach. Keep responses short and actionable. No markdown, no asterisks.' },
+            { role: 'user', content: prompts[type] }
+          ],
+          max_tokens: 200
+        })
+      });
+
+      const data = await res.json();
+      if (data.choices && data.choices[0]) {
+        msgEl.classList.remove('loading');
+        msgEl.textContent = data.choices[0].message.content.trim();
+      } else if (data.error) {
+        msgEl.classList.remove('loading');
+        msgEl.textContent = '⚠️ ' + (data.error.message || 'API error. Check your key.');
+      }
+    } catch (e) {
+      msgEl.classList.remove('loading');
+      msgEl.textContent = '⚠️ Could not connect. Check API key and internet.';
+    }
+  }
+
+  async function loadAIWelcome() {
+    if (!state.apiKey) return;
+    const total = getTodayTotal();
+    const msgEl = document.getElementById('ai-message');
+    msgEl.innerHTML = `<span class="ai-loading-dots"><span></span><span></span><span></span></span>`;
+    try {
+      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${state.apiKey}`,
+          'HTTP-Referer': window.location.href,
+          'X-Title': 'HydroMind'
+        },
+        body: JSON.stringify({
+          model: 'nvidia/llama-3.1-nemotron-ultra-253b:free',
+          messages: [
+            { role: 'system', content: 'You are a friendly hydration coach. Be brief and warm. No markdown.' },
+            { role: 'user', content: `Welcome ${state.name} to their hydration app. They drank ${total}ml so far today. Give a 1-sentence warm greeting and one quick tip.` }
+          ],
+          max_tokens: 80
+        })
+      });
+      const data = await res.json();
+      if (data.choices && data.choices[0]) {
+        msgEl.textContent = data.choices[0].message.content.trim();
+      } else {
+        msgEl.textContent = 'Tap a prompt below to get personalized hydration advice ✨';
+      }
+    } catch {
+      msgEl.textContent = 'Tap a prompt below to get personalized hydration advice ✨';
+    }
+  }
+
+  // ─── SETTINGS ────────────────────────────────────────────
+  function openSettings() {
+    document.getElementById('s-name').textContent = state.name;
+    document.getElementById('s-goal').textContent = state.goal + 'ml';
+    document.getElementById('s-interval').textContent = state.intervalMin === 0 ? 'Off' : state.intervalMin + ' min';
+    document.getElementById('s-hours').textContent = `${state.wakeTime} – ${state.sleepTime}`;
+    document.getElementById('s-api').textContent = state.apiKey ? '●●●●●●●● (set)' : 'Not set';
+    document.getElementById('settings-modal').classList.add('open');
+  }
+
+  function closeSettings() {
+    document.getElementById('settings-modal').classList.remove('open');
+  }
+
+  function closeSettingsOutside(e) {
+    if (e.target === document.getElementById('settings-modal')) closeSettings();
+  }
+
+  function resetApp() {
+    if (confirm('Reset all data? This cannot be undone.')) {
+      localStorage.removeItem('hydromind_state');
+      location.reload();
+    }
+  }
+
+  // ─── TOAST ───────────────────────────────────────────────
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // Notification permission request
+  if ('Notification' in window && Notification.permission === 'default') {
+    setTimeout(() => Notification.requestPermission(), 3000);
+  }
+</script>
+</body>
+</html>
